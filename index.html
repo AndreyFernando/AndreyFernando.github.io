@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Portafolio CLI - Andrey</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="theme-green">
+  <div class="terminal-window" role="application" aria-label="Portafolio terminal Andrey">
+    <div class="terminal-header">
+      <div class="th-left">
+        <span class="dot red" aria-hidden="true"></span>
+        <span class="dot yellow" aria-hidden="true"></span>
+        <span class="dot green" aria-hidden="true"></span>
+        <span class="th-title">andrey@portafolio — bash</span>
+      </div>
+
+      <div class="th-right">
+        <div class="th-tabs">
+          <span class="th-tab active" aria-hidden="true">Terminal</span>
+          <span class="th-tab" aria-hidden="true">Logs</span>
+        </div>
+
+        <div class="contact-icons" aria-hidden="false">
+          <!-- Email -->
+          <a id="head-mail" href="mailto:andreyfernando630@gmail.com"
+             title="Enviar correo a andreyfernando630@gmail.com"
+             aria-label="Enviar correo a andreyfernando630@gmail.com">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M3 6.5C3 5.12 4.12 4 5.5 4h13c1.38 0 2.5 1.12 2.5 2.5v11c0 1.38-1.12 2.5-2.5 2.5h-13C4.12 20 3 18.88 3 17.5v-11z"
+                    stroke="currentColor" stroke-width="0.6" fill="none"/>
+              <path d="M5 7l7 5 7-5" stroke="currentColor" stroke-width="0.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+
+          <!-- LinkedIn -->
+          <a id="head-linkedin" href="https://www.linkedin.com/in/andrey-rodriguez-a74921344" target="_blank" rel="noopener"
+             title="LinkedIn: andrey-rodriguez-a74921344" aria-label="LinkedIn de Andrey">
+            <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <path d="M4.98 3.5C4.98 4.6 4.1 5.5 2.98 5.5 1.86 5.5 1 4.6 1 3.5 1 2.4 1.88 1.5 2.98 1.5 4.1 1.5 4.98 2.4 4.98 3.5z" stroke="currentColor" stroke-width="0.6" />
+              <path d="M1 8.5h4v11H1v-11zM8.5 8.5h3.8v1.6h.06c.53-1 1.82-2.05 3.74-2.05 4 0 4.74 2.6 4.74 6v5.4h-4v-4.8c0-1.14-.02-2.6-1.6-2.6-1.6 0-1.84 1.24-1.84 2.5v4.9h-4v-11z"
+                    stroke="currentColor" stroke-width="0.5" fill="none"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="terminal-body">
+      <!-- TRAIN STAGE (tren en bucle) -->
+      <div class="train-stage" id="trainStage" aria-hidden="true">
+        <div class="horizon">
+          <div class="rail"></div>
+          <div class="rail rail2"></div>
+        </div>
+        <pre class="train-art" id="trainArt" aria-hidden="true"></pre>
+      </div>
+
+      <!-- CLI output -->
+      <div id="outputArea" aria-live="polite" class="output-area"></div>
+
+      <!-- CLI input -->
+      <div class="cli-inputbar" role="search">
+        <span class="prompt">andrey@portafolio:~$</span>
+        <input id="cliInput" class="cli-input" autocomplete="off" spellcheck="false" aria-label="Entrada de comando" />
+        <div id="hint" class="hint small" aria-hidden="true"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ASCII BANNER (ANDREY) -->
+  <template id="asciiBanner">
+<pre class="ascii glow">
+ █████╗   ███╗   ██╗  ██████╗   ██████╗   ███████╗   ██╗   ██╗
+██╔══██╗  ████╗  ██║  ██╔══██╗  ██╔══██╗  ██╔════╝   ██║   ██║
+███████║  ██╔██╗ ██║  ██║  ██║  ██████╔╝  █████╗     ╚██╗ ██╔╝
+██╔══██║  ██║╚██╗██║  ██║  ██║  ██╔══██╗  ██╔══╝      ╚████╔╝ 
+██║  ██║  ██║ ╚████║  ██║  ██║  ██║  ╚██╗ ██║███████╗   ╚██╔╝  
+╚═╝  ╚═╝  ╚═╝  ╚═══╝  ╚═════╝   ╚═╝   ╚═╝ ╚═╝╚══════╝    ╚═╝   
+ 
+</pre>
+  </template>
+
+  <script src="script.js"></script>
+</body>
+</html>
