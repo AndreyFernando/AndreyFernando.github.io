@@ -1,26 +1,178 @@
 :root{
-  --bg:#2b1220;            /* fondo tipo Ubuntu oscuro */
+  --bg:#2b1220;            /* fondo tipo Ubuntu oscuro (fallback) */
   --fg:#f3efe9;
-  --accent:#ff5722;        /* naranja Angular-like */
+  --accent:#ff5722;        /* naranja */
   --accent2:#ff8a50;
   --grid:rgba(255,87,34,.12);
+  --ubuntu-purple-1: #5e2b76;
+  --ubuntu-purple-2: #3b0f4b;
+  --topbar-bg: rgba(14,10,12,0.48);
+  --dock-bg: rgba(0,0,0,0.08);
 }
-body.theme-amber{ --bg:#34220a; --fg:#fff0d9; --accent:#ff8f00; --accent2:#ffc070; }
-body.theme-cyan{ --bg:#06272b; --fg:#dffaff; --accent:#00bcd4; --accent2:#66e0ff; }
 
+/* base */
 *{box-sizing:border-box}
 html,body{height:100%}
 body{
   margin:0; font-family: ui-monospace, Menlo, Consolas, monospace;
-  display:flex; align-items:center; justify-content:center;
-  background:
-    radial-gradient(circle at 10% 10%, rgba(0,0,0,.18), transparent 20%),
-    linear-gradient(180deg, var(--bg) 0%, #06060a 100%);
   color:var(--fg);
-  padding:28px;
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  padding:0;
+
+  /* fallback: degradado oscuro si no hay linux.jpg */
+  background-image: linear-gradient(180deg, rgba(88,22,95,0.36), rgba(8,4,12,0.8));
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-color: var(--bg);
+  background-attachment: fixed;
 }
 
-/* TERMINAL window */
+/* When JS detects wallpaper, we add .wallpaper-loaded to body and body::before will darken slightly for contrast */
+body.wallpaper-loaded::before{
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(0,0,0,0.26); /* subtle dark overlay for legibility */
+  z-index: 1;
+}
+
+/* ensure wallpaper below everything */
+body.wallpaper-loaded {
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-position: center;
+}
+
+/* ----------------------
+   TOPBAR (estilo Ubuntu)
+   ---------------------- */
+#topbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  z-index: 9999;
+  color: var(--fg);
+  background: var(--topbar-bg);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid rgba(255,255,255,0.03);
+  pointer-events: auto;
+}
+#topbar .tb-left, #topbar .tb-center, #topbar .tb-right { display:flex; align-items:center; gap:8px; }
+.tb-activities { background: transparent; color: var(--fg); border: none; cursor:pointer; font-weight:700; padding: 6px 8px; border-radius: 6px; }
+.tb-activities:hover { background: rgba(255,255,255,0.02); }
+.tb-clock { font-family: ui-monospace, Menlo, monospace; font-size:13px; padding:4px 8px; color: rgba(255,255,255,0.92); }
+.tb-item { display:inline-grid; place-items:center; width:34px; height:28px; background: transparent; border: none; color: var(--fg); cursor: pointer; border-radius:6px; }
+.tb-item:hover { background: rgba(255,255,255,0.02); }
+
+/* ----------------------
+   DOCK lateral izquierdo
+   ---------------------- */
+.dock {
+  position: fixed;
+  left: 12px;
+  top: 56px;  /* baja un poco por el topbar */
+  bottom: 36px;
+  width: 72px;
+  padding: 12px 6px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap: 10px;
+  z-index: 9998;
+  pointer-events: auto;
+}
+.dock-item{
+  width:56px;
+  height:56px;
+  border-radius:14px;
+  display:inline-grid;
+  place-items:center;
+  background: var(--dock-bg);
+  color: var(--fg);
+  border: 1px solid rgba(255,255,255,0.03);
+  box-shadow: inset 0 -6px 10px rgba(0,0,0,0.24);
+  transition: transform .14s cubic-bezier(.2,.9,.2,1), box-shadow .14s ease, background .14s;
+  cursor: pointer;
+  position: relative;
+  overflow: visible;
+}
+.dock-item svg { display:block; width:28px; height:28px; color: currentColor; }
+.dock-item:hover { transform: translateY(-8px) scale(1.03); background: rgba(255,255,255,0.04); box-shadow: 0 12px 30px rgba(0,0,0,0.5); }
+.dock-item.active { transform: translateY(-8px) scale(1.04); background: linear-gradient(180deg, rgba(255,255,255,0.04), rgba(255,255,255,0.01)); box-shadow: 0 16px 36px rgba(0,0,0,0.55); border-left: 4px solid rgba(255,255,255,0.03); }
+.dock-divider { width: 40px; height: 1px; background: rgba(255,255,255,0.03); margin: 8px 0; border-radius: 1px; opacity: 0.6; }
+
+/* indicador tipo punto */
+.dock-indicator { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 8px; height: 8px; border-radius: 50%; background: transparent; opacity: 0.9; }
+.dock-item.active .dock-indicator { background: var(--accent); box-shadow: 0 6px 12px rgba(246,111,43,0.18); transform: translateX(-50%) translateY(0); }
+
+/* ---------- DESKTOP ---------- */
+.desktop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  padding: 28px;
+  transition: opacity .36s ease, visibility .36s ease;
+  visibility: visible;
+  opacity: 1;
+
+  /* IMPORTANTE: dejamos transparente para ver el body background (linux.jpg) */
+  background: transparent;
+}
+.desktop-inner{ display:flex; width:100%; height:100%; position:relative; }
+
+/* iconos en columna superior izquierda */
+.desktop-icons{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:12px;
+  align-items:flex-start;
+  width: 120px;
+}
+
+/* estilo del icono */
+.desk-icon{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:6px;
+  width:84px;
+  background: rgba(255,255,255,0.02);
+  border-radius:8px;
+  padding:10px;
+  border:1px solid rgba(255,255,255,0.03);
+  cursor: pointer;
+  color:var(--accent);
+  transition: transform .12s ease, box-shadow .12s ease, background .12s;
+  outline: none;
+}
+.desk-icon:focus,
+.desk-icon:hover{ transform: translateY(-6px); box-shadow: 0 10px 24px rgba(0,0,0,0.45); background: rgba(255,255,255,0.03); }
+.desk-label{ font-size:12px; color: var(--fg); margin-top:2px; font-family:ui-monospace,Menlo,monospace; }
+
+/* mensaje centrado */
+.desktop-center{ flex:1; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+.desktop-welcome{ pointer-events:auto; text-align:center; color:rgba(255,255,255,0.87); background: rgba(0,0,0,0.18); padding:18px 22px; border-radius:10px; border:1px solid rgba(255,255,255,0.03); }
+
+/* ocultar terminal al inicio (se usa en html con class="hidden") */
+.hidden{ display:none !important; }
+
+/* cuando ocultamos el desktop (al abrir terminal) */
+.desktop.desktop-hidden{ opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .26s ease, visibility .26s ease; }
+
+/* TERMINAL window (tu estilo original, ligeramente adaptado para que no quede bajo dock/topbar) */
 .terminal-window{
   width: min(92%, 820px);
   max-width:820px;
@@ -28,6 +180,11 @@ body{
   background: linear-gradient(180deg,#3a2b36 0%, #261d25 100%);
   box-shadow: 0 24px 60px rgba(0,0,0,.65), inset 0 -6px 24px rgba(0,0,0,.45);
   overflow:hidden;
+  position: relative;
+  z-index: 50;
+  margin-left: 96px; /* deja espacio para el dock */
+  margin-top: 48px;  /* bajo el topbar */
+  transition: transform .28s cubic-bezier(.2,.9,.2,1), opacity .22s ease;
 }
 
 /* Header */
@@ -146,7 +303,6 @@ body{
 /* -------------------------
    ICON / TECH FLOAT ADJUSTS
 ------------------------- */
-/* make space for the svg and scale it nicely */
 .tech-float{
   width:48px;
   height:48px;
@@ -159,8 +315,6 @@ body{
   transition: transform var(--tech-float-duration,700ms) var(--tech-float-ease, cubic-bezier(.2,.9,.2,1)), opacity 400ms;
   z-index:9999;
 }
-
-/* force svg to occupy available space and keep aspect */
 .tech-float svg,
 .tech-icon svg,
 .project-techs svg {
@@ -171,8 +325,6 @@ body{
   display:block;
   box-sizing: content-box;
 }
-
-/* sizes inside the card (smaller + aligned) */
 .tech-icon.in-card svg {
   width: 18px;
   height: 18px;
@@ -180,8 +332,6 @@ body{
   max-height: 18px;
   margin-right: 6px;
 }
-
-/* If you want icons without background when in-card */
 .tech-icon.in-card { background: transparent; padding:2px 4px; }
 
 /* Projects & floats */
@@ -206,11 +356,12 @@ body{
   .train-art{ font-size:12px; line-height:11px; }
   .th-title{ font-size:12px; }
   .output-area{ font-size:12px; }
+  .desktop-icons{ width: 88px; }
 }
 
 @media (max-width:520px){
   body{ padding:14px; }
-  .terminal-window{ width:100%; border-radius:6px; }
+  .terminal-window{ width:100%; border-radius:6px; margin-left:72px; }
   .contact-icons a{ width:30px;height:30px }
   .train-stage{ height:140px; }
   .train-art{ font-size:11px; line-height:10px; }
